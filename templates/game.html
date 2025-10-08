@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Game ID: {{ game_id }}</h2>
+<p>Current Player: {{ game.current_player }}</p>
+
+<h3>Player 1 Hand:</h3>
+{% for card in game.player1.hand %}
+    <span>{{ card }}</span>
+{% endfor %}
+
+<h3>Player 2 Hand:</h3>
+{% for card in game.player2.hand %}
+    <span>{{ card }}</span>
+{% endfor %}
+
+<h3>Pot: {{ game.pot }}</h3>
+
+{% if game.winner %}
+    <h2>Winner: {{ game.winner }}</h2>
+{% else %}
+    <form method="POST">
+        <label>Bet Amount:</label>
+        <input type="number" name="amount" min="0" value="0">
+        <button type="submit" name="action" value="bet">Bet</button>
+        <button type="submit" name="action" value="fold">Fold</button>
+    </form>
+{% endif %}
+{% endblock %}
