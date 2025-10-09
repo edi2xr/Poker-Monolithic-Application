@@ -1,28 +1,60 @@
 {% extends "base.html" %}
 {% block content %}
-<h2>Game ID: {{ game_id }}</h2>
-<p>Current Player: {{ game.current_player }}</p>
+<h2>Round {{ game_id }}</h2>
 
-<h3>Player 1 Hand:</h3>
-{% for card in game.player1.hand %}
-    <span>{{ card }}</span>
-{% endfor %}
+<div class="turn-indicator">
+    {% if game.round_over %}
+        <p>Round finished!</p>
+    {% else %}
+        <p>{{ game.current_player }}'s turn</p>
+    {% endif %}
+</div>
 
-<h3>Player 2 Hand:</h3>
-{% for card in game.player2.hand %}
-    <span>{{ card }}</span>
-{% endfor %}
+<div class="players-section">
+    <div class="player-cards">
+        <h3>{{ game.player1.name }}</h3>
+        <div class="hand">
+            {% for card in game.player1.hand %}
+                <span class="card">{{ card }}</span>
+            {% endfor %}
+        </div>
+    </div>
 
-<h3>Pot: {{ game.pot }}</h3>
+    <div class="vs-section">
+        <p>VS</p>
+        <div class="pot-info">
+            <strong>${{ game.pot }}</strong> in the pot
+        </div>
+    </div>
 
-{% if game.winner %}
-    <h2>Winner: {{ game.winner }}</h2>
+    <div class="player-cards">
+        <h3>{{ game.player2.name }}</h3>
+        <div class="hand">
+            {% for card in game.player2.hand %}
+                <span class="card">{{ card }}</span>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+{% if game.round_over %}
+    <div class="game-over">
+        <h2>🎉 {{ game.winner }} wins!</h2>
+        <a href="{{ url_for('next_round') }}" class="play-again-btn">Play another round?</a>
+    </div>
 {% else %}
-    <form method="POST">
-        <label>Bet Amount:</label>
-        <input type="number" name="amount" min="0" value="0">
-        <button type="submit" name="action" value="bet">Bet</button>
-        <button type="submit" name="action" value="fold">Fold</button>
-    </form>
+    <div class="actions">
+        <form method="POST">
+            <div class="betting">
+                <label>How much?</label>
+                <input type="number" name="amount" min="1" value="10" step="5">
+                <button type="submit" name="action" value="bet" class="bet-btn">Bet it</button>
+            </div>
+            <button type="submit" name="action" value="fold" class="fold-btn">I'm out</button>
+        </form>
+        <div class="showdown">
+            <a href="{{ url_for('evaluate_game_winner') }}" class="showdown-btn">Show cards</a>
+        </div>
+    </div>
 {% endif %}
 {% endblock %}
